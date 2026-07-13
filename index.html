@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan Approval Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0F1D2E;
+    --ink-soft: #4A5A6E;
+    --parchment: #F6F2E9;
+    --panel: #FFFFFF;
+    --hairline: #D8D2C4;
+    --brass: #A9782F;
+    --brass-soft: #E8DCC0;
+    --approve: #2F5D42;
+    --approve-bg: #E5EEE7;
+    --deny: #8C2F2F;
+    --deny-bg: #F3E4E4;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  header {
+    border-bottom: 1px solid var(--hairline);
+    padding-bottom: 20px;
+    margin-bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 30px;
+    margin: 6px 0 0;
+    letter-spacing: -0.01em;
+  }
+
+  .case-id {
+    font-size: 12px;
+    color: var(--ink-soft);
+    text-align: right;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 28px;
+  }
+
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    padding: 28px;
+  }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .field {
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--hairline);
+    background: var(--parchment);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  input:focus, select:focus {
+    outline: 2px solid var(--brass);
+    outline-offset: 1px;
+    background: #fff;
+  }
+
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 8px;
+    background: var(--ink);
+    color: var(--parchment);
+    border: none;
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+  }
+
+  button:hover { background: #1c3350; }
+  button:disabled { opacity: 0.6; cursor: wait; }
+
+  .result-panel {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+  }
+
+  .placeholder {
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .gauge-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0 4px;
+  }
+
+  .gauge-value {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    font-weight: 600;
+    margin-top: -58px;
+  }
+
+  .gauge-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+
+  .verdict {
+    text-align: center;
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    padding: 10px;
+    margin-top: 18px;
+    border: 1px solid;
+  }
+
+  .verdict.approved {
+    color: var(--approve);
+    background: var(--approve-bg);
+    border-color: var(--approve);
+  }
+
+  .verdict.denied {
+    color: var(--deny);
+    background: var(--deny-bg);
+    border-color: var(--deny);
+  }
+
+  .ledger-note {
+    margin-top: 18px;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    border-top: 1px dashed var(--hairline);
+    padding-top: 14px;
+  }
+
+  .stamp {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brass);
+    border: 1px solid var(--brass);
+    padding: 2px 7px;
+    margin-top: 10px;
+  }
+
+  .error-box {
+    color: var(--deny);
+    font-size: 12px;
+    margin-top: 10px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="eyebrow">Credit Risk Model &mdash; Random Forest</div>
+      <h1>Loan Approval Assessment</h1>
+    </div>
+    <div class="case-id">Applicant profile,<br>evaluated live</div>
+  </header>
+
+  <div class="grid">
+
+    <div class="panel">
+      <h2 class="section-title">Applicant Details</h2>
+      <form id="loanForm">
+
+        <div class="row2">
+          <div class="field">
+            <label for="person_age">Age</label>
+            <input type="number" id="person_age" value="30" min="18" max="100" step="1" required>
+          </div>
+          <div class="field">
+            <label for="person_gender">Gender</label>
+            <select id="person_gender">
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="person_education">Education</label>
+            <select id="person_education">
+              <option>High School</option>
+              <option>Associate</option>
+              <option selected>Bachelor</option>
+              <option>Master</option>
+              <option>Doctorate</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="person_home_ownership">Home Ownership</label>
+            <select id="person_home_ownership">
+              <option value="RENT">Rent</option>
+              <option value="MORTGAGE">Mortgage</option>
+              <option value="OWN">Own</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="person_income">Annual Income ($)</label>
+            <input type="number" id="person_income" value="55000" min="0" step="500" required>
+          </div>
+          <div class="field">
+            <label for="person_emp_exp">Employment Experience (yrs)</label>
+            <input type="number" id="person_emp_exp" value="5" min="0" step="1" required>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="loan_amnt">Loan Amount ($)</label>
+            <input type="number" id="loan_amnt" value="10000" min="0" step="500" required>
+          </div>
+          <div class="field">
+            <label for="loan_intent">Loan Purpose</label>
+            <select id="loan_intent">
+              <option value="PERSONAL">Personal</option>
+              <option value="EDUCATION">Education</option>
+              <option value="MEDICAL">Medical</option>
+              <option value="VENTURE">Venture</option>
+              <option value="HOMEIMPROVEMENT">Home Improvement</option>
+              <option value="DEBTCONSOLIDATION">Debt Consolidation</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="loan_int_rate">Interest Rate (%)</label>
+            <input type="number" id="loan_int_rate" value="11.5" min="0" max="40" step="0.1" required>
+          </div>
+          <div class="field">
+            <label for="loan_percent_income">Loan % of Income</label>
+            <input type="number" id="loan_percent_income" value="0.18" min="0" max="1" step="0.01" required>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="cb_person_cred_hist_length">Credit History Length (yrs)</label>
+            <input type="number" id="cb_person_cred_hist_length" value="6" min="0" step="1" required>
+          </div>
+          <div class="field">
+            <label for="credit_score">Credit Score</label>
+            <input type="number" id="credit_score" value="640" min="300" max="850" step="1" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="previous_loan_defaults_on_file">Previous Loan Defaults on File</label>
+          <select id="previous_loan_defaults_on_file">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+
+        <button type="submit" id="submitBtn">Run Assessment</button>
+        <div class="error-box" id="errorBox"></div>
+      </form>
+    </div>
+
+    <div class="panel result-panel">
+      <h2 class="section-title">Result</h2>
+      <div id="resultArea">
+        <p class="placeholder">Fill in the applicant details and run the assessment to see the model's prediction and confidence level here.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const form = document.getElementById('loanForm');
+const resultArea = document.getElementById('resultArea');
+const submitBtn = document.getElementById('submitBtn');
+const errorBox = document.getElementById('errorBox');
+
+function drawGauge(percent, isApproved) {
+  const angle = (percent / 100) * 180;
+  const rad = (angle * Math.PI) / 180;
+  const r = 80;
+  const cx = 100, cy = 100;
+  const x = cx - r * Math.cos(rad);
+  const y = cy - r * Math.sin(rad);
+  const largeArc = angle > 90 ? 1 : 0;
+  const color = isApproved ? '#2F5D42' : '#8C2F2F';
+
+  return `
+    <svg width="200" height="110" viewBox="0 0 200 110">
+      <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#D8D2C4" stroke-width="14"/>
+      <path d="M 20 100 A 80 80 0 ${largeArc} 1 ${x} ${y}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorBox.style.display = 'none';
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Evaluating\u2026';
+
+  const payload = {
+    person_age: parseFloat(document.getElementById('person_age').value),
+    person_gender: document.getElementById('person_gender').value,
+    person_education: document.getElementById('person_education').value,
+    person_income: parseFloat(document.getElementById('person_income').value),
+    person_emp_exp: parseInt(document.getElementById('person_emp_exp').value),
+    person_home_ownership: document.getElementById('person_home_ownership').value,
+    loan_amnt: parseFloat(document.getElementById('loan_amnt').value),
+    loan_intent: document.getElementById('loan_intent').value,
+    loan_int_rate: parseFloat(document.getElementById('loan_int_rate').value),
+    loan_percent_income: parseFloat(document.getElementById('loan_percent_income').value),
+    cb_person_cred_hist_length: parseFloat(document.getElementById('cb_person_cred_hist_length').value),
+    credit_score: parseInt(document.getElementById('credit_score').value),
+    previous_loan_defaults_on_file: document.getElementById('previous_loan_defaults_on_file').value
+  };
+
+  try {
+    const res = await fetch('/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) throw new Error('Server returned an error');
+    const data = await res.json();
+
+    const isApproved = data.prediction === 'Approved';
+    resultArea.innerHTML = `
+      <div class="gauge-wrap">
+        ${drawGauge(data.approval_probability, isApproved)}
+        <div class="gauge-value">${data.approval_probability}%</div>
+        <div class="gauge-label">Approval Probability</div>
+      </div>
+      <div class="verdict ${isApproved ? 'approved' : 'denied'}">${data.prediction}</div>
+      <div class="ledger-note">
+        Model confidence: ${data.confidence}%<br>
+        This is a machine learning estimate based on historical applicant data,
+        not a lending decision.
+      </div>
+      <div class="stamp">Random Forest &middot; Tuned</div>
+    `;
+  } catch (err) {
+    errorBox.textContent = 'Could not reach the prediction server. Please try again.';
+    errorBox.style.display = 'block';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Run Assessment';
+  }
+});
+</script>
+</body>
+</html>
